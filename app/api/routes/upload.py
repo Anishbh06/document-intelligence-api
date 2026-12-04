@@ -1,5 +1,6 @@
 import base64
 import hashlib
+import threading
 
 from fastapi import APIRouter, Depends, File, UploadFile
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -75,7 +76,12 @@ async def upload_document(
 
     pdf_bytes_b64 = base64.b64encode(file_bytes).decode("utf-8")
     # Pass owner_id so the Celery worker can stamp the document with the right owner
-    process_document.delay(job.id, pdf_bytes_b64, filename, content_hash, current_user.id)
+    args = (job.id, pdf_bytes_b64, filename, content_hash, current_user.id)
+    if settings.INLINE_TASKS:
+        # apply() runs the same task function locally, without a broker
+        threading.Thread(target=process_document.apply, kwargs={"args": args}, daemon=True).start()
+    else:
+        process_document.delay(*args)
 
     return UploadJobResponse(
         message="Document upload received. Processing in background.",

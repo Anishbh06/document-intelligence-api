@@ -13,6 +13,9 @@ class Settings(BaseSettings):
     SECRET_KEY: str = "changeme"
     JWT_ALGORITHM: str = "HS256"
     JWT_EXPIRE_MINUTES: int = 60
+    # Run document processing in a thread inside the API instead of a Celery
+    # worker. Used for the free hosted demo, where no worker or Redis is available.
+    INLINE_TASKS: bool = False
 
     class Config:
         env_file = ".env"

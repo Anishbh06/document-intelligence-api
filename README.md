@@ -1,5 +1,7 @@
 # Document Intelligence API
 
+[![tests](https://github.com/Anishbh06/document-intelligence-api/actions/workflows/ci.yml/badge.svg)](https://github.com/Anishbh06/document-intelligence-api/actions/workflows/ci.yml)
+
 Upload PDFs, then ask questions about them and get answers with citations from the document. It is a RAG (retrieval-augmented generation) backend with a small Next.js frontend. Every user only sees their own documents.
 
 Demo video (upload, Q&A with citations, architecture): https://www.loom.com/share/8380ed4d4ef548418343beb349c47717

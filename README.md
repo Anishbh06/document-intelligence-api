@@ -1,83 +1,63 @@
-# Document Intelligence API (v3.0.0) 🚀
+# Document Intelligence API
 
-A production-ready, multi-tenant RAG (Retrieval-Augmented Generation) system for PDF document analysis. Built with a modern distributed architecture for high performance and scalability.
+Upload PDFs, then ask questions about them and get answers with citations from the document. It is a RAG (retrieval-augmented generation) backend with a small Next.js frontend. Every user only sees their own documents.
 
-**Watch the frontend UI Demo:** https://www.loom.com/share/8380ed4d4ef548418343beb349c47717
+Demo video (upload, Q&A with citations, architecture): https://www.loom.com/share/8380ed4d4ef548418343beb349c47717
 
-> 2-minute walkthrough showing PDF upload, Q&A with citations, and system architecture.
+I previously hosted this on free tiers (Render, Vercel). Those instances have expired, so run it locally with the steps below.
 
+## How it works
 
-**Live Demo:** [https://project-7pe5b.vercel.app](https://project-7pe5b.vercel.app)  
-**Backend API:** [https://document-intelligence-api.onrender.com/docs](https://document-intelligence-api.onrender.com/docs)
+1. `POST /api/v1/upload` stores the PDF and returns a `job_id` straight away.
+2. A Celery worker extracts the text, splits it into chunks, embeds each chunk with Gemini and stores the vectors in Postgres (pgvector).
+3. The frontend polls the job until it is done.
+4. `POST /api/v1/query` embeds the question, pulls the closest chunks from the user's document, and asks Gemini to answer using only those chunks. The response includes the chunks it used as citations.
 
-## ✨ New in v3.0.0
-- **Multi-Tenancy:** Secure JWT-based authentication with per-user document isolation.
-- **Distributed Processing:** Async PDF processing using **Celery** + **Redis (Upstash)**.
-- **Modern Frontend:** Beautiful Next.js 14 dashboard with real-time job tracking.
-- **Production Infrastructure:** Automated deployments to **Vercel** (Frontend) and **Render** (Backend).
+Uploads go through a queue because embedding a long PDF takes far longer than a request should stay open.
 
-## 🛠 Tech Stack
+## Stack
 
-### Backend (Python/FastAPI)
-- **FastAPI:** High-performance async web framework.
-- **PostgreSQL + pgvector:** Vector similarity search for semantic retrieval.
-- **SQLAlchemy + Alembic:** Database ORM and version-controlled migrations.
-- **Celery + Redis:** Distributed task queue for background PDF processing.
-- **Gemini API:** 
-  - `text-embedding-004` for high-accuracy vectors.
-  - `gemini-1.5-flash` for low-latency grounded generation.
+- Backend: FastAPI, SQLAlchemy 2 (async) + Alembic, PostgreSQL with pgvector, Celery + Redis, JWT auth with bcrypt, a rate-limit middleware
+- AI: Gemini (embeddings and generation)
+- Frontend: Next.js 14, Tailwind
 
-### Frontend (Next.js/React)
-- **Next.js 14:** App router, server-side rendering, and optimized builds.
-- **Tailwind CSS:** Premium, responsive design system.
-- **Lucide React:** Modern icon set.
+## Run it
 
-## 🏗 System Architecture
+You need Docker and a free Gemini API key from Google AI Studio.
 
-```text
-app/
-  api/routes/
-    auth.py            # User registration & JWT login
-    upload.py          # Async PDF upload -> triggers Celery
-    jobs.py            # Real-time task status tracking
-    query.py           # Semantic search & Gemini generation
-    documents.py       # Library management & deletion
-  core/
-    security.py        # Password hashing & JWT logic
-    celery_app.py      # Task queue configuration
-  models/              # SQLAlchemy schema (Users, Docs, Chunks, Jobs)
-  services/            # Business logic (RAG, PDF parsing, Embeddings)
-frontend/              # Next.js Application
+```bash
+cp .env.example .env      # set GEMINI_API_KEY and SECRET_KEY
+docker-compose up --build
 ```
 
-## 🚀 Getting Started
+API on http://localhost:10000/docs, frontend on http://localhost:3000.
 
-### Local Development (Docker)
+## Tests
 
-1. Clone the repo and create a `.env` file from the example.
-2. Spin up the entire stack:
-   ```bash
-   docker-compose up --build
-   ```
-3. Access the Frontend at `http://localhost:3000` and API at `http://localhost:10000`.
+The tests call the real API through an ASGI client, so they need Postgres (with the pgvector extension) and Redis running, for example the compose services, and `DATABASE_URL` / `REDIS_URL` set:
 
-### Production Deployment
+```bash
+pip install -r requirements.txt
+pytest
+```
 
-- **Backend:** Deploy to **Render** as a Web Service. Ensure `DATABASE_URL` (Postgres) and `REDIS_URL` (Upstash) are set.
-- **Frontend:** Deploy to **Vercel**. Set `NEXT_PUBLIC_API_URL` to your Render service address.
+They cover auth, upload validation, query validation, and the main rule of the app: user B cannot see or query user A's documents (`app/tests/test_isolation.py`). The one test that needs a real answer from Gemini needs a valid `GEMINI_API_KEY`.
 
-## 🔐 Security & Multi-Tenancy
+## Layout
 
-Each user can only see and query their own documents. Authentication is handled via **JWT (JSON Web Tokens)** stored securely in the browser. 
-- All passwords are salted and hashed using **Bcrypt**.
-- CORS is strictly configured to only allow your specific Vercel production domain.
+```
+app/
+  api/routes/   auth, upload, jobs, query, documents
+  core/         security, celery config
+  services/     PDF parsing, embeddings, RAG
+  models/       users, documents, chunks, jobs
+  tasks/        Celery tasks
+  tests/
+frontend/       Next.js app
+```
 
-## 📈 Processing Flow
+## Known gaps
 
-1. **Upload:** User sends a PDF. The API returns a `job_id` instantly.
-2. **Background:** Celery picks up the task, extracts text, generates embeddings, and stores them in PostgreSQL.
-3. **Tracking:** Frontend polls the status until "completed".
-4. **Query:** User asks a question. The system finds the most relevant chunks in the vector DB and uses Gemini to generate a response grounded *only* in those chunks.
-
-## 📜 License
-This project is for educational and portfolio purposes. All rights reserved.
+- No OCR, so scanned PDFs without a text layer produce no chunks.
+- Retrieval is plain vector search. A re-ranking step or hybrid keyword search would likely improve answers on long documents.
+- Tests need real Postgres and Redis. I'd like to add a Gemini stub so the full suite runs with no API key.

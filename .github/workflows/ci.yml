@@ -25,6 +25,7 @@ jobs:
       DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/doc_intelligence
       REDIS_URL: redis://localhost:6379/0
       SECRET_KEY: ci-secret
+      RATE_LIMIT_REQUESTS: "100000"
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
       - uses: actions/checkout@v4

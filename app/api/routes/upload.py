@@ -51,14 +51,8 @@ async def upload_document(
     job_repo = JobRepository(db)
     document_repo = DocumentRepository(db)
 
-    existing_job = await job_repo.get_latest_by_content_hash(content_hash)
-    if existing_job and existing_job.status in {"pending", "processing", "completed"}:
-        return UploadJobResponse(
-            message="Duplicate document detected. Returning existing job.",
-            job=JobResponse.model_validate(existing_job),
-        )
-
-    # Dedup is per-user — two different users can own the same file independently
+    # Dedup is per-user. Jobs have no owner, so looking one up by hash alone would hand
+    # user B user A's job and B would never get a document of their own.
     existing_document = await document_repo.get_document_by_hash(content_hash, owner_id=current_user.id)
     if existing_document:
         job = await job_repo.create_job(filename=filename, content_hash=content_hash)

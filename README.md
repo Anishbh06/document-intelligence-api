@@ -6,7 +6,7 @@ Upload PDFs, then ask questions about them and get answers with citations from t
 
 Demo video (upload, Q&A with citations, architecture): https://www.loom.com/share/8380ed4d4ef548418343beb349c47717
 
-Live API: [Swagger UI](https://live-demos-1usa.onrender.com/documents/docs). Register, upload a PDF and ask a question. The free host sleeps when idle, so the first request can take up to a minute. The hosted copy runs the background work inside the API process (no Celery worker, `INLINE_TASKS=true`) because free hosting has no workers. The full Celery + Redis setup is the Docker Compose one below.
+Live demo: [open the app](https://live-demos-1usa.onrender.com/documents-app/) (one click demo login, sample PDF included) or the [Swagger UI](https://live-demos-1usa.onrender.com/documents/docs). Register, upload a PDF and ask a question. The free host sleeps when idle, so the first request can take up to a minute. The hosted copy runs the background work inside the API process (no Celery worker, `INLINE_TASKS=true`) because free hosting has no workers. The full Celery + Redis setup is the Docker Compose one below.
 
 ## How it works
 

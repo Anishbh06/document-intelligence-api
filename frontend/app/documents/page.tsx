@@ -33,23 +33,18 @@ export default function DocumentsPage() {
   }, []);
 
   const handleDelete = async (id: number, filename: string) => {
-    console.log(`[handleDelete] Attempting to delete document: ${filename} (ID: ${id})`);
     
     if (!window.confirm(`Are you sure you want to delete "${filename}"? This will also remove all its chunks and embeddings.`)) {
-      console.log(`[handleDelete] Deletion cancelled by user for: ${filename}`);
       return;
     }
 
     try {
       setDeletingId(id);
       setError(null);
-      console.log(`[handleDelete] Calling deleteDocument API for ID: ${id}`);
       await deleteDocument(id);
-      console.log(`[handleDelete] Successfully deleted document ID: ${id}`);
       setDocuments((prev) => prev.filter((d) => d.id !== id));
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Failed to delete document.";
-      console.error(`[handleDelete] Error deleting document ID ${id}:`, err);
       setError(msg);
     } finally {
       setDeletingId(null);
@@ -96,7 +91,7 @@ export default function DocumentsPage() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-slate-900">{doc.filename}</p>
                     <p className="mt-0.5 text-xs text-slate-500">
-                      {doc.chunk_count} chunks &middot;{" "}
+                      {doc.chunk_count} passages indexed &middot;{" "}
                       {new Date(doc.created_at).toLocaleDateString("en-US", {
                         year: "numeric",
                         month: "short",

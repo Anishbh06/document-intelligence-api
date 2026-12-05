@@ -70,7 +70,7 @@ function DocChatInner() {
               Document Chat
             </p>
             <h1 className="text-xl font-semibold text-slate-900">
-              Document #{documentId}
+              Chat with your document
             </h1>
           </div>
           <span className="inline-flex rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium capitalize text-emerald-800">
@@ -109,7 +109,7 @@ function DocChatInner() {
             className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-slate-900"
           />
           <div className="flex items-center justify-between">
-            <p className="text-xs text-slate-500">Document ID: {documentId}</p>
+            <p className="text-xs text-slate-500">Answers cite the passages they came from.</p>
             <button
               type="submit"
               disabled={!canAsk || !question.trim()}

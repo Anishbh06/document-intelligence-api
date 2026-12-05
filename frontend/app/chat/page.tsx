@@ -88,7 +88,7 @@ function ChatInner() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
           <div>
             <p className="text-xs uppercase tracking-wide text-slate-500">Document Chat</p>
-            <h1 className="text-xl font-semibold text-slate-900">Job #{jobId}</h1>
+            <h1 className="text-xl font-semibold text-slate-900">{job?.filename ?? "Your document"}</h1>
           </div>
           {job && <StatusBadge status={job.status} />}
         </div>
@@ -137,7 +137,7 @@ function ChatInner() {
               />
               <div className="flex items-center justify-between">
                 <p className="text-xs text-slate-500">
-                  {job.document_id ? `Document ID: ${job.document_id}` : "Document not ready yet"}
+                  {job.document_id ? "Answers cite the passages they came from." : "Document is still being processed"}
                 </p>
                 <button
                   type="submit"

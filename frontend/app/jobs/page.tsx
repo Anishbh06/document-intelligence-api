@@ -59,7 +59,7 @@ function JobInner() {
     <section className="mx-auto mt-10 max-w-2xl rounded-3xl bg-white p-8 shadow-soft">
       <p className="text-sm font-medium text-slate-500">Processing</p>
       <h1 className="mt-2 text-2xl font-semibold text-slate-900">
-        Job #{jobId}
+        {job?.filename ?? "Your document"}
       </h1>
 
       {!job && !error && <div className="mt-6"><Loader label="Fetching job status..." /></div>}

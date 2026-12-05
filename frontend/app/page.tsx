@@ -61,9 +61,7 @@ export default function UploadPage() {
         <div className="mt-4 min-h-6">
           {isUploading && <Loader label="Uploading and creating job..." />}
           {!isUploading && jobId && (
-            <p className="text-sm text-slate-600">
-              Job created: <span className="font-semibold">#{jobId}</span>
-            </p>
+            <p className="text-sm text-slate-600">Upload received. Opening the processing view...</p>
           )}
           {error && <p className="text-sm text-rose-600">{error}</p>}
         </div>

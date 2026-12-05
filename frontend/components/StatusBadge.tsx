@@ -1,10 +1,10 @@
 import { JobStatus } from "@/lib/types";
 
 const STATUS_STYLES: Record<JobStatus, string> = {
-  pending: "bg-amber-100 text-amber-800",
-  processing: "bg-blue-100 text-blue-800",
-  completed: "bg-emerald-100 text-emerald-800",
-  failed: "bg-rose-100 text-rose-800",
+  pending: "bg-warn/15 text-warn",
+  processing: "bg-accent/15 text-accent",
+  completed: "bg-ok/15 text-ok",
+  failed: "bg-bad/10 text-bad",
 };
 
 export default function StatusBadge({ status }: { status: JobStatus }) {

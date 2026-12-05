@@ -42,12 +42,12 @@ export default function FileUpload({ onSelectFile, disabled = false }: FileUploa
           const file = e.dataTransfer.files?.[0];
           if (file) validateAndSend(file);
         }}
-        className={`w-full rounded-2xl border-2 border-dashed bg-white p-10 text-center transition ${
-          isDragging ? "border-slate-900 bg-slate-50" : "border-slate-300"
-        } ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:border-slate-500"}`}
+        className={`w-full rounded-2xl border-2 border-dashed bg-card p-10 text-center transition ${
+          isDragging ? "border-accent bg-bg2" : "border-line"
+        } ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:border-accent"}`}
       >
-        <p className="text-base font-medium text-slate-800">Drag & drop your PDF here</p>
-        <p className="mt-2 text-sm text-slate-500">or click to browse files</p>
+        <p className="text-base font-medium text-ink">Drag & drop your PDF here</p>
+        <p className="mt-2 text-sm text-mute">or click to browse files</p>
       </button>
       <input
         ref={inputRef}
@@ -59,7 +59,7 @@ export default function FileUpload({ onSelectFile, disabled = false }: FileUploa
           if (file) validateAndSend(file);
         }}
       />
-      {error && <p className="text-sm text-rose-600">{error}</p>}
+      {error && <p className="text-sm text-bad">{error}</p>}
     </div>
   );
 }

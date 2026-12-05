@@ -3,5 +3,25 @@
 @tailwind utilities;
 
 body {
-  @apply bg-bg text-slate-900 antialiased;
+  @apply bg-bg text-ink antialiased;
+  background-image: radial-gradient(900px 380px at 50% -120px, rgba(90, 169, 255, 0.14), transparent 70%);
+  background-repeat: no-repeat;
+}
+
+input,
+textarea {
+  @apply bg-bg2 text-ink;
+}
+
+input::placeholder,
+textarea::placeholder {
+  @apply text-mute;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+::selection {
+  background: rgba(90, 169, 255, 0.35);
 }

@@ -13,15 +13,15 @@ export default function ChatMessage({ role, content, citations }: ChatMessagePro
     <div className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
       <div
         className={`max-w-[80%] rounded-2xl px-4 py-3 text-sm shadow-soft ${
-          isUser ? "bg-slate-900 text-white" : "bg-white text-slate-800"
+          isUser ? "bg-accent text-onacc" : "bg-card text-ink"
         }`}
       >
         <p className="whitespace-pre-wrap">{content}</p>
         {!isUser && citations && citations.length > 0 && (
-          <div className="mt-3 space-y-2 border-t border-slate-200 pt-3">
-            <p className="text-xs font-medium text-slate-500">Sources</p>
+          <div className="mt-3 space-y-2 border-t border-line pt-3">
+            <p className="text-xs font-medium text-mute">Sources</p>
             {citations.slice(0, 3).map((citation) => (
-              <p key={citation.id} className="text-xs text-slate-600">
+              <p key={citation.id} className="text-xs text-mute">
                 {citation.content.slice(0, 160)}...
               </p>
             ))}

@@ -56,30 +56,30 @@ function JobInner() {
   }, [job]);
 
   return (
-    <section className="mx-auto mt-10 max-w-2xl rounded-3xl bg-white p-8 shadow-soft">
-      <p className="text-sm font-medium text-slate-500">Processing</p>
-      <h1 className="mt-2 text-2xl font-semibold text-slate-900">
+    <section className="mx-auto mt-10 max-w-2xl rounded-3xl bg-card p-8 shadow-soft">
+      <p className="text-sm font-medium text-mute">Processing</p>
+      <h1 className="mt-2 text-2xl font-semibold text-ink">
         {job?.filename ?? "Your document"}
       </h1>
 
       {!job && !error && <div className="mt-6"><Loader label="Fetching job status..." /></div>}
-      {error && <p className="mt-6 text-sm text-rose-600">{error}</p>}
+      {error && <p className="mt-6 text-sm text-bad">{error}</p>}
 
       {job && (
         <div className="mt-6 space-y-5">
-          <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-            <p className="text-sm text-slate-600">File: {job.filename}</p>
+          <div className="flex items-center justify-between rounded-xl border border-line bg-bg2 px-4 py-3">
+            <p className="text-sm text-mute">File: {job.filename}</p>
             <StatusBadge status={job.status} />
           </div>
 
           <ProgressBar value={progressValue} />
 
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-mute">
             Chunks processed: {job.processed_chunks} / {job.total_chunks || "-"}
           </p>
 
           {job.status === "failed" && (
-            <p className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">
+            <p className="rounded-xl bg-bad/10 p-3 text-sm text-bad">
               {job.error_message || "Processing failed. Please retry upload."}
             </p>
           )}

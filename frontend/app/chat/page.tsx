@@ -84,11 +84,11 @@ function ChatInner() {
 
   return (
     <section className="mx-auto mt-6 max-w-4xl">
-      <div className="rounded-3xl bg-white p-6 shadow-soft">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+      <div className="rounded-3xl bg-card p-6 shadow-soft">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
           <div>
-            <p className="text-xs uppercase tracking-wide text-slate-500">Document Chat</p>
-            <h1 className="text-xl font-semibold text-slate-900">{job?.filename ?? "Your document"}</h1>
+            <p className="text-xs uppercase tracking-wide text-mute">Document Chat</p>
+            <h1 className="text-xl font-semibold text-ink">{job?.filename ?? "Your document"}</h1>
           </div>
           {job && <StatusBadge status={job.status} />}
         </div>
@@ -100,14 +100,14 @@ function ChatInner() {
         )}
 
         {!loadingJob && !job && (
-          <p className="mt-6 text-sm text-slate-600">No job found for this session.</p>
+          <p className="mt-6 text-sm text-mute">No job found for this session.</p>
         )}
 
         {job && (
           <>
-            <div className="mt-6 h-[55vh] space-y-4 overflow-y-auto rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <div className="mt-6 h-[55vh] space-y-4 overflow-y-auto rounded-2xl border border-line bg-bg2 p-4">
               {messages.length === 0 && (
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-mute">
                   Ask your first question about <span className="font-medium">{job.filename}</span>.
                 </p>
               )}
@@ -133,16 +133,16 @@ function ChatInner() {
                     ? "Ask anything about the uploaded document..."
                     : "Waiting for document to complete processing..."
                 }
-                className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-slate-900"
+                className="w-full rounded-2xl border border-line bg-card px-4 py-3 text-sm text-ink outline-none transition focus:border-accent"
               />
               <div className="flex items-center justify-between">
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-mute">
                   {job.document_id ? "Answers cite the passages they came from." : "Document is still being processed"}
                 </p>
                 <button
                   type="submit"
                   disabled={!canAsk || !question.trim()}
-                  className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-xl bg-accent px-4 py-2 text-sm font-medium text-onacc transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Send
                 </button>
@@ -151,7 +151,7 @@ function ChatInner() {
           </>
         )}
 
-        {error && <p className="mt-4 text-sm text-rose-600">{error}</p>}
+        {error && <p className="mt-4 text-sm text-bad">{error}</p>}
       </div>
     </section>
   );

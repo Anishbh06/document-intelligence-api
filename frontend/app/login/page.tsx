@@ -67,16 +67,37 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-[70vh] items-center justify-center">
-      <div className="w-full max-w-md rounded-3xl bg-card p-8 shadow-soft">
-        {/* Header */}
-        <p className="text-sm font-medium text-mute">Document Intelligence</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">
-          {mode === "login" ? "Welcome back" : "Create your account"}
+    <div className="mx-auto grid max-w-6xl items-center gap-8 py-8 md:gap-12 md:grid-cols-[1.15fr_.85fr] md:py-16">
+      <div>
+        <span className="inline-block rounded-full bg-accent/10 px-3 py-1 text-xs font-bold text-accent">FastAPI · pgvector · Gemini</span>
+        <h1 className="mt-5 font-serif text-4xl leading-[1.08] tracking-tight text-ink md:text-[3.2rem]">
+          Ask your PDFs. <em className="italic text-accent">Get answers with sources.</em>
         </h1>
+        <p className="mt-4 max-w-lg text-lg text-mute">
+          Upload a document and ask it questions. Every answer points back to the exact passages it came from, so you can check it.
+        </p>
+        <div className="mt-8 hidden max-w-xl gap-4 sm:grid sm:grid-cols-2">
+          {[
+            ["📄", "PDF to passages", "Text is split and cleaned in a background job"],
+            ["🧭", "pgvector search", "Each passage is embedded and searched by meaning"],
+            ["✨", "Gemini answers", "Grounded in the retrieved passages only"],
+            ["🔖", "Citations", "Click a source to read the passage it used"],
+          ].map(([i, t, d]) => (
+            <div key={t} className="flex gap-3">
+              <span className="grid h-9 w-9 flex-none place-items-center rounded-xl border border-line bg-card">{i}</span>
+              <div><p className="font-semibold text-ink">{t}</p><p className="text-sm text-mute">{d}</p></div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="w-full rounded-3xl border border-line bg-card p-8 shadow-soft">
+        {/* Header */}
+        <h2 className="text-2xl font-semibold tracking-tight text-ink">
+          {mode === "login" ? "Try it now" : "Create your account"}
+        </h2>
         <p className="mt-1 text-sm text-mute">
           {mode === "login"
-            ? "Sign in to access your documents."
+            ? "One click gives you a demo account with a sample PDF ready."
             : "Register to start uploading and querying PDFs."}
         </p>
 
@@ -84,9 +105,9 @@ export default function LoginPage() {
           type="button"
           onClick={handleDemo}
           disabled={loading}
-          className="mt-5 w-full rounded-xl bg-accent py-3 text-sm font-semibold text-onacc transition hover:brightness-110 disabled:opacity-50"
+          className="mt-5 w-full rounded-xl bg-ink py-3.5 text-base font-semibold text-card transition hover:brightness-110 disabled:opacity-50"
         >
-          Try the demo instantly (no signup)
+          {loading ? "Setting up… (the server may be waking up)" : "Try the demo instantly (no signup)"}
         </button>
         <p className="mt-2 text-center text-xs text-mute">or sign in with your own account below</p>
 

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+import ApiLog from "@/components/ApiLog";
 import AuthGuard from "@/components/AuthGuard";
 import FileUpload from "@/components/FileUpload";
 import Loader from "@/components/Loader";
@@ -36,7 +37,7 @@ export default function UploadPage() {
 
   return (
     <AuthGuard>
-      <section className="mx-auto mt-10 max-w-2xl rounded-3xl bg-card p-8 shadow-soft">
+      <section className="mx-auto mt-6 max-w-2xl rounded-3xl border border-line bg-card p-8 shadow-soft">
         <p className="text-sm font-medium text-mute">Document Intelligence</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink">
           Upload your PDF
@@ -82,6 +83,7 @@ export default function UploadPage() {
           {error && <p className="text-sm text-bad">{error}</p>}
         </div>
       </section>
+      <ApiLog className="mx-auto mt-5 max-w-2xl" />
     </AuthGuard>
   );
 }

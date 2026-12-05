@@ -28,7 +28,7 @@ function JobInner() {
         setError(null);
 
         if (current.status === "completed") {
-          router.replace(`/chat?job=${jobId}`);
+          router.replace(current.document_id ? `/chat/doc?id=${current.document_id}` : `/chat?job=${jobId}`);
         }
       } catch (err) {
         if (!mounted) return;

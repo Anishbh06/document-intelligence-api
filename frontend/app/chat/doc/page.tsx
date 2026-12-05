@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useEffect } from "react";
 
+import ApiLog from "@/components/ApiLog";
 import ChatMessage from "@/components/ChatMessage";
 import Loader from "@/components/Loader";
 import { getDocuments, queryDocument } from "@/lib/api";
@@ -78,8 +79,8 @@ function DocChatInner() {
   const send = (text: string) => void ask(text);
 
   return (
-    <section className="mx-auto mt-6 grid max-w-5xl gap-5 md:grid-cols-[250px_1fr]">
-      <aside className="rounded-2xl bg-bg2 p-4">
+    <section className="mx-auto mt-2 grid max-w-6xl gap-5 md:grid-cols-[280px_minmax(0,1fr)]">
+      <aside className="self-start rounded-2xl bg-bg2 p-4">
         <p className="text-xs uppercase tracking-wide text-mute">Library</p>
         <ul className="mt-3 space-y-1">
           {docs.map((d) => (
@@ -99,13 +100,14 @@ function DocChatInner() {
         <Link href="/" className="mt-4 block rounded-lg border border-dashed border-line px-3 py-2 text-center text-sm text-mute transition hover:border-accent hover:text-accent">
           + Add a PDF
         </Link>
+        <ApiLog className="mt-4 hidden md:block" />
       </aside>
 
       <div className="flex min-h-[70vh] flex-col rounded-2xl bg-card p-6 shadow-soft">
         <div className="border-b border-line pb-4">
           <p className="text-xs uppercase tracking-wide text-mute">Reading</p>
           <h1 className="text-2xl text-ink">{current?.filename ?? "Your document"}</h1>
-          {current && <p className="mt-1 text-xs text-mute">{current.chunk_count} passages indexed</p>}
+          {current && <p className="mt-1 text-xs text-mute">{current.chunk_count} {current.chunk_count === 1 ? "passage" : "passages"} indexed</p>}
         </div>
 
         <div className="flex-1 space-y-6 overflow-y-auto py-6">

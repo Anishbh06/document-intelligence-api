@@ -8,6 +8,7 @@ import {
   UploadJobResponse,
 } from "@/lib/types";
 import { clearAuth, getToken } from "@/lib/auth";
+import { logCall } from "@/lib/apiLog";
 
 const RAW_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 // Strip trailing slash to prevent double slashes like //api/v1
@@ -20,6 +21,7 @@ const BASE_URL = RAW_URL.endsWith("/") ? RAW_URL.slice(0, -1) : RAW_URL;
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const token = getToken();
 
+  const t0 = typeof performance !== "undefined" ? performance.now() : 0;
   const response = await fetch(`${BASE_URL}${path}`, {
     ...init,
     headers: {
@@ -28,6 +30,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     },
     cache: "no-store",
   });
+  logCall((init?.method ?? "GET").toUpperCase(), path.replace("/api/v1", ""), response.status, Math.round((typeof performance !== "undefined" ? performance.now() : 0) - t0));
 
   if (response.status === 401) {
     // Only force-logout if the user WAS authenticated (token expired).

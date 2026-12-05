@@ -2,6 +2,20 @@
 
 import { useState } from "react";
 
+function Rich({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+        part.startsWith("**") && part.endsWith("**") && part.length > 4 ? (
+          <strong key={i}>{part.slice(2, -2)}</strong>
+        ) : (
+          <span key={i}>{part.replace(/^\* /gm, "• ")}</span>
+        )
+      )}
+    </>
+  );
+}
+
 type ChatRole = "user" | "assistant";
 
 interface ChatMessageProps {
@@ -26,7 +40,7 @@ export default function ChatMessage({ role, content, citations }: ChatMessagePro
   const cites = (citations ?? []).slice(0, 4);
   return (
     <div className="max-w-[88%]">
-      <p className="whitespace-pre-wrap font-serif text-[17px] leading-relaxed text-ink">{content}</p>
+      <p className="whitespace-pre-wrap font-serif text-[17px] leading-relaxed text-ink"><Rich text={content} /></p>
       {cites.length > 0 && (
         <div className="mt-3">
           <div className="flex flex-wrap items-center gap-2">

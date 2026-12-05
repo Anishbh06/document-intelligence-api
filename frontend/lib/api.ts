@@ -11,6 +11,7 @@ import { clearAuth, getToken } from "@/lib/auth";
 
 const RAW_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 // Strip trailing slash to prevent double slashes like //api/v1
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const BASE_URL = RAW_URL.endsWith("/") ? RAW_URL.slice(0, -1) : RAW_URL;
 
 
@@ -35,7 +36,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     if (getToken()) {
       clearAuth();
       if (typeof window !== "undefined") {
-        window.location.href = "/login";
+        window.location.href = `${BASE_PATH}/login/`;
       }
       throw new Error("Session expired. Please sign in again.");
     }

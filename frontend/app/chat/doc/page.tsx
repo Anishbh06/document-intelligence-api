@@ -1,7 +1,7 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
-import { useParams } from "next/navigation";
+import { FormEvent, Suspense, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 
 import ChatMessage from "@/components/ChatMessage";
 import Loader from "@/components/Loader";
@@ -15,9 +15,8 @@ interface Message {
   citations?: Citation[];
 }
 
-export default function DocChatPage() {
-  const params = useParams();
-  const documentId = Number(params.doc_id);
+function DocChatInner() {
+  const documentId = Number(useSearchParams().get("id"));
 
   const [messages, setMessages] = useState<Message[]>([]);
   const [question, setQuestion] = useState("");
@@ -124,5 +123,13 @@ export default function DocChatPage() {
         {error && <p className="mt-4 text-sm text-rose-600">{error}</p>}
       </div>
     </section>
+  );
+}
+
+export default function DocChatPage() {
+  return (
+    <Suspense fallback={null}>
+      <DocChatInner />
+    </Suspense>
   );
 }

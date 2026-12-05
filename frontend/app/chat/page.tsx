@@ -1,7 +1,7 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
-import { useParams } from "next/navigation";
+import { FormEvent, Suspense, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 
 import ChatMessage from "@/components/ChatMessage";
 import Loader from "@/components/Loader";
@@ -16,9 +16,8 @@ interface Message {
   citations?: Citation[];
 }
 
-export default function ChatPage() {
-  const params = useParams();
-  const jobId = params.job_id as string;
+function ChatInner() {
+  const jobId = useSearchParams().get("job") ?? "";
 
   const [job, setJob] = useState<JobResponse | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -158,3 +157,11 @@ export default function ChatPage() {
   );
 }
 
+
+export default function ChatPage() {
+  return (
+    <Suspense fallback={null}>
+      <ChatInner />
+    </Suspense>
+  );
+}

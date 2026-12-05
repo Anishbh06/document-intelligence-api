@@ -108,7 +108,7 @@ export default function DocumentsPage() {
                   </div>
                   <div className="ml-4 flex shrink-0 items-center gap-2">
                     <Link
-                      href={`/chat/doc/${doc.id}`}
+                      href={`/chat/doc?id=${doc.id}`}
                       className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700"
                     >
                       Chat

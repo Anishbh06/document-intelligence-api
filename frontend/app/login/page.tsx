@@ -45,6 +45,27 @@ export default function LoginPage() {
     }
   };
 
+  // One click demo: registers a throwaway account with random credentials and signs in.
+  const handleDemo = async () => {
+    setError(null);
+    setLoading(true);
+    try {
+      const id = Math.random().toString(36).slice(2, 10);
+      const result = await register({
+        username: `demo${id}`,
+        email: `demo${id}@example.com`,
+        password: `demo-pass-${id}`,
+      });
+      setToken(result.access_token);
+      router.push("/");
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not start the demo.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="flex min-h-[70vh] items-center justify-center">
       <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-soft">
@@ -58,6 +79,16 @@ export default function LoginPage() {
             ? "Sign in to access your documents."
             : "Register to start uploading and querying PDFs."}
         </p>
+
+        <button
+          type="button"
+          onClick={handleDemo}
+          disabled={loading}
+          className="mt-5 w-full rounded-xl bg-indigo-600 py-3 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-50"
+        >
+          Try the demo instantly (no signup)
+        </button>
+        <p className="mt-2 text-center text-xs text-slate-400">or sign in with your own account below</p>
 
         {/* Toggle */}
         <div className="mt-6 flex rounded-xl bg-slate-100 p-1">

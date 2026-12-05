@@ -25,7 +25,7 @@ export default function Navbar() {
     setLoggedIn(false);
     // Use hard navigation to guarantee redirect — router.push can lose a
     // race against AuthGuard returning null during the same render cycle.
-    window.location.replace("/login");
+    window.location.replace(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/login/`);
   };
 
 

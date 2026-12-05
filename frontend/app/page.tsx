@@ -20,12 +20,18 @@ export default function UploadPage() {
       setIsUploading(true);
       const response = await uploadPdf(file);
       setJobId(response.job.id);
-      router.push(`/jobs/${response.job.id}`);
+      router.push(`/jobs?id=${response.job.id}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload failed.");
     } finally {
       setIsUploading(false);
     }
+  };
+
+  const handleSample = async () => {
+    const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+    const blob = await (await fetch(`${base}/sample-leave-policy.pdf`)).blob();
+    await handleUpload(new File([blob], "sample-leave-policy.pdf", { type: "application/pdf" }));
   };
 
   return (
@@ -42,6 +48,15 @@ export default function UploadPage() {
         <div className="mt-8">
           <FileUpload onSelectFile={handleUpload} disabled={isUploading} />
         </div>
+
+        <button
+          type="button"
+          onClick={handleSample}
+          disabled={isUploading}
+          className="mt-4 text-sm font-medium text-indigo-600 underline-offset-2 hover:underline disabled:opacity-50"
+        >
+          No PDF handy? Use a sample document
+        </button>
 
         <div className="mt-4 min-h-6">
           {isUploading && <Loader label="Uploading and creating job..." />}

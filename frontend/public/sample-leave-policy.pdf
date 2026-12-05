@@ -1,0 +1,44 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 712 >>
+stream
+BT /F1 12 Tf 50 780 Td 16 TL
+(Acme Corp Employee Leave Policy \(sample\)) '
+() '
+(Annual leave: Full-time employees get 24 days of paid annual leave each year.) '
+(Unused leave: Up to 5 unused days can be carried over to the next year.) '
+(Sick leave: Employees get 10 days of paid sick leave per year. A medical certificate) '
+(is required for absences longer than 3 consecutive days.) '
+(Parental leave: New parents get 16 weeks of paid leave, which can be taken within) '
+(12 months of the birth or adoption.) '
+(Notice: Annual leave requests of more than 5 days need manager approval at least) '
+(2 weeks in advance.) '
+(Public holidays: The company observes 12 public holidays, published each January.) '
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001004 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1074
+%%EOF

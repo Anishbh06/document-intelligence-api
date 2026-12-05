@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import Loader from "@/components/Loader";
 import ProgressBar from "@/components/ProgressBar";
@@ -9,10 +9,9 @@ import StatusBadge from "@/components/StatusBadge";
 import { getJob } from "@/lib/api";
 import { JobResponse } from "@/lib/types";
 
-export default function JobPage() {
-  const params = useParams();
+function JobInner() {
   const router = useRouter();
-  const jobId = params.job_id as string;
+  const jobId = useSearchParams().get("id") ?? "";
 
   const [job, setJob] = useState<JobResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -29,7 +28,7 @@ export default function JobPage() {
         setError(null);
 
         if (current.status === "completed") {
-          router.replace(`/chat/${jobId}`);
+          router.replace(`/chat?job=${jobId}`);
         }
       } catch (err) {
         if (!mounted) return;
@@ -90,3 +89,11 @@ export default function JobPage() {
   );
 }
 
+
+export default function JobPage() {
+  return (
+    <Suspense fallback={null}>
+      <JobInner />
+    </Suspense>
+  );
+}

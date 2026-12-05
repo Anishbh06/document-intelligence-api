@@ -8,6 +8,8 @@ Demo video (upload, Q&A with citations, architecture): https://www.loom.com/shar
 
 Live demo: [open the app](https://live-demos-1usa.onrender.com/documents-app/) (one click demo login, sample PDF included) or the [Swagger UI](https://live-demos-1usa.onrender.com/documents/docs). Register, upload a PDF and ask a question. The free host sleeps when idle, so the first request can take up to a minute. The hosted copy runs the background work inside the API process (no Celery worker, `INLINE_TASKS=true`) because free hosting has no workers. The full Celery + Redis setup is the Docker Compose one below.
 
+![Document Intelligence live demo](https://raw.githubusercontent.com/Anishbh06/live-demos/main/screenshots/documents.png)
+
 ## How it works
 
 1. `POST /api/v1/upload` stores the PDF and returns a `job_id` straight away.

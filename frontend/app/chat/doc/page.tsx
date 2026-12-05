@@ -2,11 +2,13 @@
 
 import { FormEvent, Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { useEffect } from "react";
 
 import ChatMessage from "@/components/ChatMessage";
 import Loader from "@/components/Loader";
-import { queryDocument } from "@/lib/api";
-import { Citation } from "@/lib/types";
+import { getDocuments, queryDocument } from "@/lib/api";
+import { Citation, DocumentResponse } from "@/lib/types";
 
 interface Message {
   id: string;
@@ -22,20 +24,30 @@ function DocChatInner() {
   const [question, setQuestion] = useState("");
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [docs, setDocs] = useState<DocumentResponse[]>([]);
+
+  useEffect(() => {
+    getDocuments().then((r) => setDocs(r.documents)).catch(() => {});
+  }, []);
+  const current = docs.find((d) => d.id === documentId);
 
   const canAsk = useMemo(
     () => !isNaN(documentId) && documentId > 0 && !asking,
     [documentId, asking]
   );
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!question.trim() || !canAsk) return;
+    void ask(question);
+  };
+
+  const ask = async (text: string) => {
+    if (!text.trim() || !canAsk) return;
 
     const userMessage: Message = {
       id: crypto.randomUUID(),
       role: "user",
-      content: question.trim(),
+      content: text.trim(),
     };
 
     setMessages((prev) => [...prev, userMessage]);
@@ -61,66 +73,75 @@ function DocChatInner() {
     }
   };
 
+  const suggestions = ["Summarize this document in 3 bullets", "What are the key numbers or dates?"];
+
+  const send = (text: string) => void ask(text);
+
   return (
-    <section className="mx-auto mt-6 max-w-4xl">
-      <div className="rounded-3xl bg-card p-6 shadow-soft">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
-          <div>
-            <p className="text-xs uppercase tracking-wide text-mute">
-              Document Chat
-            </p>
-            <h1 className="text-xl font-semibold text-ink">
-              Chat with your document
-            </h1>
-          </div>
-          <span className="inline-flex rounded-full bg-ok/15 px-3 py-1 text-xs font-medium capitalize text-ok">
-            ready
-          </span>
-        </div>
-
-        <div className="mt-6 h-[55vh] space-y-4 overflow-y-auto rounded-2xl border border-line bg-bg2 p-4">
-          {messages.length === 0 && (
-            <p className="text-sm text-mute">
-              Ask your first question about this document.
-            </p>
-          )}
-          {messages.map((message) => (
-            <ChatMessage
-              key={message.id}
-              role={message.role}
-              content={message.content}
-              citations={message.citations}
-            />
+    <section className="mx-auto mt-6 grid max-w-5xl gap-5 md:grid-cols-[250px_1fr]">
+      <aside className="rounded-2xl bg-bg2 p-4">
+        <p className="text-xs uppercase tracking-wide text-mute">Library</p>
+        <ul className="mt-3 space-y-1">
+          {docs.map((d) => (
+            <li key={d.id}>
+              <Link
+                href={`/chat/doc?id=${d.id}`}
+                className={`block truncate rounded-lg px-3 py-2 text-sm transition ${
+                  d.id === documentId ? "bg-card font-medium text-ink shadow-soft" : "text-mute hover:bg-card hover:text-ink"
+                }`}
+              >
+                {d.filename}
+              </Link>
+            </li>
           ))}
-          {asking && <Loader label="Generating answer..." />}
+          {docs.length === 0 && <li className="px-3 py-2 text-sm text-mute">Loading…</li>}
+        </ul>
+        <Link href="/" className="mt-4 block rounded-lg border border-dashed border-line px-3 py-2 text-center text-sm text-mute transition hover:border-accent hover:text-accent">
+          + Add a PDF
+        </Link>
+      </aside>
+
+      <div className="flex min-h-[70vh] flex-col rounded-2xl bg-card p-6 shadow-soft">
+        <div className="border-b border-line pb-4">
+          <p className="text-xs uppercase tracking-wide text-mute">Reading</p>
+          <h1 className="text-2xl text-ink">{current?.filename ?? "Your document"}</h1>
+          {current && <p className="mt-1 text-xs text-mute">{current.chunk_count} passages indexed</p>}
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+        <div className="flex-1 space-y-6 overflow-y-auto py-6">
+          {messages.length === 0 && (
+            <div>
+              <p className="font-serif text-lg text-mute">Ask anything. Every answer points back to the passage it came from.</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {suggestions.map((q) => (
+                  <button key={q} type="button" onClick={() => send(q)} className="rounded-full border border-line bg-bg px-4 py-2 text-sm text-ink transition hover:border-accent hover:text-accent">
+                    {q}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          {messages.map((m) => (
+            <ChatMessage key={m.id} role={m.role} content={m.content} citations={m.citations} />
+          ))}
+          {asking && <Loader label="Reading the document..." />}
+          {error && <p className="text-sm text-bad">{error}</p>}
+        </div>
+
+        <form id="ask-form" onSubmit={handleSubmit} className="flex items-end gap-3 border-t border-line pt-4">
           <textarea
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); (e.currentTarget.form as HTMLFormElement).requestSubmit(); } }}
             disabled={!canAsk}
-            rows={3}
-            placeholder={
-              canAsk
-                ? "Ask anything about the uploaded document..."
-                : "Document not available for chat."
-            }
-            className="w-full rounded-2xl border border-line bg-card px-4 py-3 text-sm text-ink outline-none transition focus:border-accent"
+            rows={2}
+            placeholder={canAsk ? "Ask about this document…" : "Document not available for chat."}
+            className="flex-1 resize-none rounded-xl border border-line px-4 py-3 text-sm outline-none transition focus:border-accent"
           />
-          <div className="flex items-center justify-between">
-            <p className="text-xs text-mute">Answers cite the passages they came from.</p>
-            <button
-              type="submit"
-              disabled={!canAsk || !question.trim()}
-              className="rounded-xl bg-accent px-4 py-2 text-sm font-medium text-onacc transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Send
-            </button>
-          </div>
+          <button type="submit" disabled={!canAsk || !question.trim()} className="rounded-xl bg-accent px-5 py-3 text-sm font-medium text-onacc transition hover:brightness-110 disabled:opacity-50">
+            Ask
+          </button>
         </form>
-
-        {error && <p className="mt-4 text-sm text-bad">{error}</p>}
       </div>
     </section>
   );

@@ -4,24 +4,23 @@
 
 body {
   @apply bg-bg text-ink antialiased;
-  background-image: radial-gradient(900px 380px at 50% -120px, rgba(90, 169, 255, 0.14), transparent 70%);
-  background-repeat: no-repeat;
+}
+
+h1,
+h2 {
+  @apply font-serif;
 }
 
 input,
 textarea {
-  @apply bg-bg2 text-ink;
+  @apply bg-card text-ink;
 }
 
 input::placeholder,
 textarea::placeholder {
-  @apply text-mute;
-}
-
-button:disabled {
-  cursor: not-allowed;
+  @apply text-mute/70;
 }
 
 ::selection {
-  background: rgba(90, 169, 255, 0.35);
+  background: rgba(79, 70, 229, 0.22);
 }

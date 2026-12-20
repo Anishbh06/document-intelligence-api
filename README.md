@@ -16,6 +16,7 @@ Live demo: [open the app](https://live-demos-1usa.onrender.com/documents-app/) (
 2. A Celery worker extracts the text, splits it into chunks, embeds each chunk with Gemini and stores the vectors in Postgres (pgvector).
 3. The frontend polls the job until it is done.
 4. `POST /api/v1/query` embeds the question, pulls the closest chunks from the user's document, and asks Gemini to answer using only those chunks. The response includes the chunks it used as citations.
+5. Answers are cached in Redis, keyed by user, document, document version and the normalised question. A repeat question skips the embedding, the vector search and Gemini (`X-Cache: HIT`). Deleting a document invalidates its entries, and if Redis is down the API simply answers without the cache. Turn it off with `QUERY_CACHE_ENABLED=false`; the TTL is `QUERY_CACHE_TTL_SECONDS` (default 3600). `python scripts/bench_cache.py --pdf file.pdf` measures hit vs miss latency on a running stack.
 
 Uploads go through a queue because embedding a long PDF takes far longer than a request should stay open.
 

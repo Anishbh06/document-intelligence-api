@@ -5,6 +5,7 @@ import threading
 from fastapi import APIRouter, Depends, File, UploadFile
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.services.cache_service import invalidate_document
 from app.config import settings
 from app.core.exceptions import APIError
 from app.core.security import get_current_user
@@ -126,8 +127,16 @@ async def delete_document(
     document_repo = DocumentRepository(db)
     job_repo = JobRepository(db)
 
+    # Verify ownership BEFORE touching anything: otherwise another user's request
+    # would delete this document's job records before the 404.
+    if not await document_repo.get_document(document_id, owner_id=current_user.id):
+        raise APIError(
+            status_code=404,
+            code="document_not_found",
+            message="Document not found",
+        )
+
     await job_repo.delete_jobs_by_document_id(document_id)
-    # owner_id check ensures users can only delete their own documents
     success = await document_repo.delete_document(document_id, owner_id=current_user.id)
 
     if not success:
@@ -136,5 +145,7 @@ async def delete_document(
             code="document_not_found",
             message="Document not found",
         )
+
+    await invalidate_document(document_id)
 
     return {"message": "Document and associated data deleted successfully"}

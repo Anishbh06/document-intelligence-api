@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import APIError
@@ -6,6 +6,7 @@ from app.core.security import get_current_user
 from app.db.session import get_db
 from app.models.user import User
 from app.schemas.document import QueryRequest, QueryResponse, DocumentChunkResponse
+from app.services.cache_service import get_cached_answer, set_cached_answer
 from app.services.embedding_service import get_embedding
 from app.services.rag_service import generate_answer
 from app.repositories.document_repo import DocumentRepository
@@ -16,6 +17,7 @@ router = APIRouter()
 @router.post("/query", response_model=QueryResponse)
 async def query_document(
     request: QueryRequest,
+    response: Response,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -27,6 +29,13 @@ async def query_document(
     if not document:
         raise APIError(status_code=404, code="document_not_found", message="Document not found")
 
+    # Cache lookup happens AFTER the ownership check, and the key includes owner_id,
+    # so one user can never read another user's cached answer.
+    cached = await get_cached_answer(current_user.id, request.document_id, request.question)
+    if cached is not None:
+        response.headers["X-Cache"] = "HIT"
+        return cached
+    response.headers["X-Cache"] = "MISS"
 
     query_embedding = await get_embedding(request.question)
 
@@ -45,7 +54,7 @@ async def query_document(
 
     answer = await generate_answer(request.question, similar_chunks)
 
-    return QueryResponse(
+    result = QueryResponse(
         answer=answer,
         citations=[
             DocumentChunkResponse(
@@ -56,3 +65,7 @@ async def query_document(
             for chunk in similar_chunks
         ]
     )
+    await set_cached_answer(
+        current_user.id, request.document_id, request.question, result.model_dump(mode="json")
+    )
+    return result

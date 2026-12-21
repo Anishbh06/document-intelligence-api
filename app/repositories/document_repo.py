@@ -1,6 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 from app.models.document import Document, DocumentChunk
+from app.services.pdf_service import chunk_pages, extract_pages_from_pdf
 
 
 class DocumentRepository:
@@ -43,6 +44,22 @@ class DocumentRepository:
         self.db.add_all(chunk_objects)
         await self.db.flush()
         return chunk_objects
+
+    async def fill_missing_pages(self, document_id: int, pdf_bytes: bytes) -> None:
+        """Add page numbers to chunks stored before page tracking (same file uploaded again)."""
+        result = await self.db.execute(
+            select(DocumentChunk).where(
+                DocumentChunk.document_id == document_id,
+                DocumentChunk.page_start.is_(None),
+            )
+        )
+        missing = result.scalars().all()
+        if not missing:
+            return
+        _, paged = chunk_pages(extract_pages_from_pdf(pdf_bytes))
+        for chunk in missing:
+            if chunk.chunk_index < len(paged) and paged[chunk.chunk_index][0] == chunk.content:
+                _, chunk.page_start, chunk.page_end = paged[chunk.chunk_index]
 
     async def get_document(self, document_id: int, owner_id: int | None = None) -> Document | None:
         """Fetch a document, optionally scoped to a specific owner."""

@@ -56,6 +56,7 @@ async def upload_document(
     # user B user A's job and B would never get a document of their own.
     existing_document = await document_repo.get_document_by_hash(content_hash, owner_id=current_user.id)
     if existing_document:
+        await document_repo.fill_missing_pages(existing_document.id, file_bytes)
         job = await job_repo.create_job(filename=filename, content_hash=content_hash)
         job.status = "completed"
         job.progress = 100

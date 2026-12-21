@@ -22,6 +22,8 @@ export interface Citation {
   id: number;
   chunk_index: number;
   content: string;
+  page_start?: number | null;
+  page_end?: number | null;
 }
 
 export interface QueryResponse {

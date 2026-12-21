@@ -61,6 +61,8 @@ async def query_document(
                 id=chunk.id,
                 chunk_index=chunk.chunk_index,
                 content=chunk.content,
+                page_start=chunk.page_start,
+                page_end=chunk.page_end,
             )
             for chunk in similar_chunks
         ]

@@ -15,7 +15,7 @@ from app.models.user import User  # noqa: F401 — registers 'users' table in me
 
 from app.core.logging import log_event
 from app.services.embedding_service import get_embeddings_batch_sync
-from app.services.pdf_service import chunk_text, clean_text, extract_text_from_pdf
+from app.services.pdf_service import chunk_pages, extract_pages_from_pdf
 
 SYNC_DATABASE_URL = settings.DATABASE_URL.replace(
     "postgresql+asyncpg://",
@@ -104,9 +104,8 @@ def _process_document_sync(
 
         try:
             _set_job_status(db, job_id, status="processing", progress=1, error_message=None)
-            raw_text = extract_text_from_pdf(pdf_bytes)
-            cleaned = clean_text(raw_text)
-            chunks = chunk_text(cleaned)
+            cleaned, paged_chunks = chunk_pages(extract_pages_from_pdf(pdf_bytes))
+            chunks = [content for content, _, _ in paged_chunks]
 
             # --- Demo / Free Tier Protection ---
             # Limit to 40 chunks (~20,000 words) to avoid Gemini 429 rate limits.
@@ -164,6 +163,8 @@ def _process_document_sync(
                         document_id=document.id,
                         chunk_index=idx,
                         content=chunk,
+                        page_start=paged_chunks[idx][1],
+                        page_end=paged_chunks[idx][2],
                         embedding=embedding,
                     )
                 )

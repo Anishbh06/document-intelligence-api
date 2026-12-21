@@ -6,6 +6,8 @@ class DocumentChunkResponse(BaseModel):
     id: int
     chunk_index: int
     content: str
+    page_start: int | None = None
+    page_end: int | None = None
 
     model_config = {"from_attributes": True}
 

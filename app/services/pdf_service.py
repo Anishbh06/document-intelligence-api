@@ -4,14 +4,14 @@ from fastapi import UploadFile
 import io
 
 
-def extract_text_from_pdf(file_bytes: bytes) -> str:
+def extract_pages_from_pdf(file_bytes: bytes) -> list[str]:
+    """One string per PDF page. Blank pages stay in the list so page numbers hold."""
     pdf = PdfReader(io.BytesIO(file_bytes))
-    text = ""
-    for page in pdf.pages:
-        page_text = page.extract_text()
-        if page_text:
-            text += page_text + "\n"
-    return text.strip()
+    return [page.extract_text() or "" for page in pdf.pages]
+
+
+def extract_text_from_pdf(file_bytes: bytes) -> str:
+    return "\n".join(t for t in extract_pages_from_pdf(file_bytes) if t).strip()
 
 
 def clean_text(text: str) -> str:
@@ -32,6 +32,25 @@ def chunk_text(text: str, chunk_size: int = 500, overlap: int = 50) -> list[str]
         start += chunk_size - overlap
 
     return chunks
+
+
+def chunk_pages(
+    pages: list[str], chunk_size: int = 500, overlap: int = 50
+) -> tuple[str, list[tuple[str, int, int]]]:
+    """Chunk across pages, keeping the first and last page (1-based) of every chunk."""
+    words: list[str] = []
+    word_pages: list[int] = []
+    for number, page_text in enumerate(pages, start=1):
+        page_words = clean_text(page_text).split()
+        words.extend(page_words)
+        word_pages.extend([number] * len(page_words))
+
+    chunks = []
+    for i, content in enumerate(chunk_text(" ".join(words), chunk_size, overlap)):
+        start = i * (chunk_size - overlap)
+        end = min(start + chunk_size, len(words)) - 1
+        chunks.append((content, word_pages[start], word_pages[end]))
+    return " ".join(words), chunks
 
 
 async def process_pdf(file: UploadFile) -> tuple[str, list[str]]:

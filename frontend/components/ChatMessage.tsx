@@ -16,12 +16,23 @@ function Rich({ text }: { text: string }) {
   );
 }
 
+function pageLabel(start?: number | null, end?: number | null) {
+  if (!start) return "";
+  return end && end !== start ? `pp. ${start}-${end}` : `p. ${start}`;
+}
+
 type ChatRole = "user" | "assistant";
 
 interface ChatMessageProps {
   role: ChatRole;
   content: string;
-  citations?: { id: number; chunk_index?: number; content: string }[];
+  citations?: {
+    id: number;
+    chunk_index?: number;
+    content: string;
+    page_start?: number | null;
+    page_end?: number | null;
+  }[];
 }
 
 export default function ChatMessage({ role, content, citations }: ChatMessageProps) {
@@ -57,6 +68,7 @@ export default function ChatMessage({ role, content, citations }: ChatMessagePro
                 }`}
               >
                 {i + 1}
+                {c.page_start ? ` · ${pageLabel(c.page_start, c.page_end)}` : ""}
               </button>
             ))}
           </div>

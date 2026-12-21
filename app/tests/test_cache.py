@@ -71,7 +71,7 @@ async def test_disabled_flag(fake_redis, monkeypatch):
 
 def _patch_route(monkeypatch, owned=True):
     calls = {"embed": 0, "gen": 0}
-    chunk = SimpleNamespace(id=1, chunk_index=0, content="text")
+    chunk = SimpleNamespace(id=1, chunk_index=0, content="text", page_start=1, page_end=1)
 
     class Repo:
         def __init__(self, db): pass
